@@ -1,9 +1,10 @@
-#ifndef MOD_INT
+#ifndef MY_MOD_INT
 
-#define MOD_INT
+#define MY_MOD_INT
 
 #include<cstdint>
 #include<iostream>
+#include<functional>
 using std::uint32_t;
 using std::uint64_t;
 using std::int32_t;
@@ -15,6 +16,8 @@ struct mod_int
     mod_int():a(0){}
     mod_int(int64_t a):a((a%mod+mod)%mod){}
     mod_int(uint64_t a,bool):a(a){}
+    operator uint32_t()const{return a;}
+    mod_int operator-()const{return a?mod_int(mod-a,true):mod_int(0,true);}
     mod_int operator+(const mod_int& b)const
     {
         uint64_t c=a+b.a;
@@ -34,6 +37,8 @@ struct mod_int
     mod_int& operator+=(const mod_int& b){return *this=*this+b;}
     mod_int& operator-=(const mod_int& b){return *this=*this-b;}
     mod_int& operator*=(const mod_int& b){return *this=*this*b;}
+    bool operator==(const mod_int& b)const{return a==b.a;}
+    bool operator!=(const mod_int& b)const{return a!=b.a;}
     friend std::istream& operator>>(std::istream& in,mod_int& b)
     {
         int64_t a;in>>a;
@@ -45,5 +50,12 @@ struct mod_int
         return out<<b.a;
     }
 };
-
+namespace std
+{
+    template<uint32_t mod>
+    struct hash<mod_int<mod>>
+    {
+        size_t operator()(const mod_int<mod>& x)const{return x.a;}
+    };
+}
 #endif /* MOD_INT */
