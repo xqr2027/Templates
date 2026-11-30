@@ -17,7 +17,7 @@ struct mod_int
     mod_int(int64_t a):a((a%mod+mod)%mod){}
     mod_int(uint64_t a,bool):a(a){}
     operator uint32_t()const{return a;}
-    mod_int operator-()const{return a?mod_int(mod-a,true):mod_int(0,true);}
+    mod_int operator-()const{return a?mod_int(mod-a,true):mod_int(0,true);}111
     mod_int operator+(const mod_int& b)const
     {
         uint64_t c=a+b.a;
