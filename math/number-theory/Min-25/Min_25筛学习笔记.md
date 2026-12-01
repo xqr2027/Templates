@@ -84,3 +84,25 @@ G_j\left(\left\lfloor\dfrac x{p_j}\right\rfloor\right)-\sum_{\substack{2\leq m\l
 &=\sum_{i=1}^{j-1}f(p_i)
 \end{aligned}
 $$
+
+所以有转移方程为
+
+$$
+G_j(x)=G_{j-1}(x)-f(p_j)\times\left(G\left(\left\lfloor\dfrac{x}{p_j}\right\rfloor\right)-\sum_{i=1}^{j-1}f(p_i)\right)
+$$
+
+当 $x\leq p_j^2$ 时，没有任何数要更新，此时 $G_j(x)=G_{j-1}(x)$。
+
+当更新至 $j=\pi(\sqrt n)$ 时，所有的合数都被删掉了，此时
+
+$$
+
+G_{\pi(\sqrt n)}(n)=\sum_{p\leq n}f(p)
+
+$$
+
+这正是 $\text{Part1}$。
+
+<details>
+    <summary>复杂度</summary>
+</details>
