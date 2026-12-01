@@ -64,7 +64,7 @@ $$
    
 $$
 
-G_j(x)=G_{j-1}(x)-\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)=p_j}}f(p_j\times m)
+G_j(x)=G_{j-1}(x)-\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)\geq p_j}}f(p_j\times m)
 
 $$
 
@@ -72,6 +72,15 @@ $$
 
 $$
 
-G_j(x)=G_{j-1}(x)-f(p_j)\times \sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)=p_j}}f(m)
+G_j(x)=G_{j-1}(x)-f(p_j)\times \sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)\geq p_j}}f(m)
 
+$$
+
+发现 $\displaystyle\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)\geq p_j}}f(m)$ 和 $G_j\left(\left\lfloor\dfrac x{p_j}\right\rfloor\right)$ 有点相似，考虑做差：
+
+$$
+\begin{aligned}
+G_j\left(\left\lfloor\dfrac x{p_j}\right\rfloor\right)-\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)\geq p_j}}f(m)&=\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)\geq p_j\lor m\in\mathbb P}}f(m)-\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)\geq p_j}}f(m)\\
+&=\sum_{i=1}^{j-1}f(p_i)
+\end{aligned}
 $$
