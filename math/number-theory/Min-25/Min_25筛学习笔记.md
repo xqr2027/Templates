@@ -61,9 +61,17 @@ $$
  - $\text{low}(m)\geq p_j$；
 
 所以有
-
+   
 $$
 
 G_j(x)=G_{j-1}(x)-\sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)=p_j}}f(p_j\times m)
+
+$$
+
+因为 $f$ 是完全积性函数，所以有 $f(p_j\times m)=f(p_j)\times f(m)$，代入上式：
+
+$$
+
+G_j(x)=G_{j-1}(x)-f(p_j)\times \sum_{\substack{2\leq m\leq \lfloor\frac x{p_j}\rfloor\\\text{low}(m)=p_j}}f(m)
 
 $$

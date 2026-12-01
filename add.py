@@ -29,25 +29,29 @@ def main():
         print("取消成功")
         sys.exit(0)
 
-    # 1. 检测工作区是否有变动
-    status_result = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
+    # 🌟 核心修复：强制使用 utf-8 编码读取 Git 输出，防止 Windows GBK 解码崩溃
+    status_result = subprocess.run(
+        ["git", "status", "--porcelain"], 
+        capture_output=True, 
+        text=True, 
+        encoding='utf-8', 
+        errors='ignore' # 忽略极少数无法解码的怪异字符
+    )
+    
     if not status_result.stdout.strip():
         print(f"\n⚠️ 警告：工作区是干净的，没有检测到任何新文件或修改！")
         print(f"请先将 '{name}' 相关的文件放入文件夹，然后再运行此脚本。\n")
         sys.exit(0)
 
-    # 2. 生成编号和时间戳
+    # 生成编号和时间戳
     log_data = load_log()
-    # 如果日志为空，从 1 开始；否则取最大编号 + 1（防止中间有记录被删导致编号重复）
     next_id = max((item['id'] for item in log_data), default=0) + 1
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     
-    # 构造带有编号和时间的提交信息，例如：增加 mod-int [#002] [2026-11-30 15:30:00]
     commit_msg = f"增加 {name} [#{next_id:03d}] [{timestamp}]"
 
     print(f"\n📝 准备提交: {commit_msg}")
     
-    # 3. 执行 Git 操作
     print("正在执行 git add...")
     subprocess.run(["git", "add", "."], check=True)
 
@@ -60,7 +64,7 @@ def main():
     print("正在推送到 GitHub (push)...")
     subprocess.run(["git", "push"], check=True)
 
-    # 4. 只有全部成功后，才写入本地日志
+    # 只有全部成功后，才写入本地日志
     log_data.append({
         "id": next_id,
         "timestamp": timestamp,
