@@ -60,7 +60,7 @@ $$
  - $p_j\times m\leq n$，所以 $m\leq \left\lfloor\dfrac n{p_j}\right\rfloor$；
  - $\text{low}(m)\geq p_j$；
 
-所以有
+所以有    
    
 $$
 
