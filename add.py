@@ -1,33 +1,76 @@
 import subprocess
 import sys
+import json
+import os
+from datetime import datetime
 
-name = input("file name: ").strip()
-if not name:
-    print("❌ 文件名不能为空！")
-    sys.exit(1)
+# 本地日志文件名
+LOG_FILE = "upload_log.json"
 
-if input(f"是否将 {name} 更新至仓库？(Y/N): ").upper() != 'Y':
-    print("取消成功")
-    sys.exit(0)
+def load_log():
+    """读取本地日志"""
+    if os.path.exists(LOG_FILE):
+        with open(LOG_FILE, 'r', encoding='utf-8') as f:
+            return json.load(f)
+    return []
 
-# 检测工作区是否有文件变动
-status_result = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
-if not status_result.stdout.strip():
-    print(f"\n⚠️ 警告：工作区是干净的，没有检测到任何新文件或修改！")
-    print(f"请先将 '{name}' 相关的文件放入文件夹，然后再运行此脚本。\n")
-    sys.exit(0)
+def save_log(log_data):
+    """保存日志到本地"""
+    with open(LOG_FILE, 'w', encoding='utf-8') as f:
+        json.dump(log_data, f, ensure_ascii=False, indent=4)
 
-print("\n正在执行 git add...")
-subprocess.run(["git", "add", "."], check=True)
+def main():
+    name = input("file name: ").strip()
+    if not name:
+        print("❌ 文件名不能为空！")
+        sys.exit(1)
 
-print(f"正在提交: 增加 {name}...")
-subprocess.run(["git", "commit", "-m", f"增加 {name}"], check=True)
+    if input(f"是否将 {name} 更新至仓库？(Y/N): ").upper() != 'Y':
+        print("取消成功")
+        sys.exit(0)
 
-# 🌟 新增：推送前自动同步远程代码，防止 rejected 报错
-print("正在同步远程仓库...")
-subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True)
+    # 1. 检测工作区是否有变动
+    status_result = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True)
+    if not status_result.stdout.strip():
+        print(f"\n⚠️ 警告：工作区是干净的，没有检测到任何新文件或修改！")
+        print(f"请先将 '{name}' 相关的文件放入文件夹，然后再运行此脚本。\n")
+        sys.exit(0)
 
-print("正在推送到 GitHub...")
-subprocess.run(["git", "push"], check=True)
+    # 2. 生成编号和时间戳
+    log_data = load_log()
+    # 如果日志为空，从 1 开始；否则取最大编号 + 1（防止中间有记录被删导致编号重复）
+    next_id = max((item['id'] for item in log_data), default=0) + 1
+    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    
+    # 构造带有编号和时间的提交信息，例如：增加 mod-int [#002] [2026-11-30 15:30:00]
+    commit_msg = f"增加 {name} [#{next_id:03d}] [{timestamp}]"
 
-print(f"\n✅ 成功！'{name}' 已更新至仓库。\n")
+    print(f"\n📝 准备提交: {commit_msg}")
+    
+    # 3. 执行 Git 操作
+    print("正在执行 git add...")
+    subprocess.run(["git", "add", "."], check=True)
+
+    print(f"正在提交...")
+    subprocess.run(["git", "commit", "-m", commit_msg], check=True)
+
+    print("正在同步远程仓库 (pull)...")
+    subprocess.run(["git", "pull", "--rebase", "origin", "main"], check=True)
+
+    print("正在推送到 GitHub (push)...")
+    subprocess.run(["git", "push"], check=True)
+
+    # 4. 只有全部成功后，才写入本地日志
+    log_data.append({
+        "id": next_id,
+        "timestamp": timestamp,
+        "name": name,
+        "commit_msg": commit_msg
+    })
+    save_log(log_data)
+
+    print(f"\n✅ 成功！'{name}' 已更新至仓库。")
+    print(f"📊 当前进度：第 {next_id} 次上传 | 时间：{timestamp}\n")
+
+if __name__ == "__main__":
+    main()
