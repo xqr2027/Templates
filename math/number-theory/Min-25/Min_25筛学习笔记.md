@@ -133,3 +133,26 @@ $$
 
 综上，$\text{part}1$ 的总复杂度为 $\mathcal O(\sqrt n)+\mathcal O\left(\dfrac{n^{0.75}}{\log n}\right)+\mathcal O\left(\dfrac{n^{0.75}}{\log n}\right)=\mathcal O\left(\dfrac{n^{0.75}}{\log n}\right)$。
 </details>
+
+## $\text{part2}$ 的求解
+
+注意：这里不要求 $f$ 是完全积性函数，只要求是完全积性函数的线性组合。这里仅用到 $f$ 是积性函数且条件 $f(p^e)$ 可快速求出。
+
+令 $G(x)$ 为 $\text{part1}$ 中的 $G_{\pi(\sqrt n)}(x)$，即 $\displaystyle\sum_{p\leq x}f(p)$，已经在形如 $\lfloor n/i\rfloor$ 的点值处求出。
+
+再定义 $S_j(x)$ 为 $[2,x]$ 中 $\text{low}(i)>p_j$ 的所有数的贡献和，即
+
+$$
+S_j(x)=\sum_{\substack{2\leq i\leq x\\\text{low}(i)>p_j}}f(i)
+$$
+
+则有以下推论：
+
+ - 最终答案即为 $f(1)+S_0(n)$；
+ - 当 $x\leq p_j$ 时 $S_j(x)=0$。
+
+因为 $[2,x]$ 中的数不是质数就是合数，考虑分开考虑贡献。
+
+### 质数部分
+
+不难发现此时对 $S_j(x)$ 的贡献就是满足 $p_j<p<x$ 的 $f(p)$ 之和。
