@@ -19,7 +19,7 @@ Min-25 筛板子。
 3. $g_k$ 的前缀和可快速求解；
 4. $f$ 在质数幂次处的值可以快速求解。
 
-为了下文表述方便，定义 $p_i$ 为从小到大排列的第 $i$ 个质数（若 $i=0$ 则 $p_i=1$），$\text{low}(i)$ 为 $i$ 最小的质因子。
+为了下文表述方便，定义 $p_i$ 为从小到大排列的第 $i$ 个质数（若 $i=0$ 则 $p_i=1$），$\text{low}(i)$ 为 $i$ 最小的质因子，特别的，$\text{low}(1)=\infty$。再定义 $V=\left\{\left\lfloor\dfrac ni\right\rfloor\middle|i\leq n\right\}$
 
 把题目中的式子拆开。令
 
@@ -101,7 +101,7 @@ G_{\pi(\sqrt n)}(n)=\sum_{p\leq n}f(p)
 
 $$
 
-这正是 $\text{part1}$。由于转移中出现的自变量形如 $\lfloor x/a\rfloor$，且 $\left\lfloor\dfrac{\lfloor n/a\rfloor}{b}\right\rfloor=\left\lfloor\dfrac n{ab}\right\rfloor$ 对于整数封闭，所以只会需要维护集合 $\left\{\left\lfloor\dfrac ni\right\rfloor\middle|i\leq n\right\}$ 的 $G$ 值即可。
+这正是 $\text{part1}$。由于转移中出现的自变量形如 $\lfloor x/a\rfloor\in V$，且 $\left\lfloor\dfrac{\lfloor n/a\rfloor}{b}\right\rfloor=\left\lfloor\dfrac n{ab}\right\rfloor\in V$ 对于整数封闭，所以只需要维护集合 $V$ 的 $G$ 值即可。
 
 <details>
     <summary>复杂度</summary>
@@ -123,7 +123,7 @@ $$
 
 $$
 \begin{aligned}
-\mathcal O(\text{p3})&=\mathcal O\left(\sum_{n^{0.25}\leq p\leq n^{0.5}}\left\lfloor\dfrac n{p^2}\right\rfloor\right)\\
+T(n)&=\mathcal O\left(\sum_{n^{0.25}\leq p\leq n^{0.5}}\left\lfloor\dfrac n{p^2}\right\rfloor\right)\\
 &\leq \mathcal O\left(n\sum_{n^{0.25}\leq p}\dfrac 1{p^2}\right)\\
 &\approx\mathcal O\left(n\times\dfrac 1{n^{0.25}\log n^{0.25}}\right)\\
 &\approx\mathcal O\left(\dfrac{n^{0.75}}{\log n}\right)
@@ -138,7 +138,7 @@ $$
 
 注意：这里不要求 $f$ 是完全积性函数，只要求是完全积性函数的线性组合。这里仅用到 $f$ 是积性函数且条件 $f(p^e)$ 可快速求出。
 
-令 $G(x)$ 为 $\text{part1}$ 中的 $G_{\pi(\sqrt n)}(x)$，即 $\displaystyle\sum_{p\leq x}f(p)$，已经在形如 $\lfloor n/i\rfloor$ 的点值处求出。
+令 $G(x)$ 为 $\text{part1}$ 中的 $G_{\pi(\sqrt n)}(x)$，即 $\displaystyle\sum_{p\leq x}f(p)$，已经在形如 $V$ 中元素的点值处求出。
 
 再定义 $S_j(x)$ 为 $[2,x]$ 中 $\text{low}(i)>p_j$ 的所有数的贡献和，即
 
@@ -155,4 +155,67 @@ $$
 
 ### 质数部分
 
-不难发现此时对 $S_j(x)$ 的贡献就是满足 $p_j<p<x$ 的 $f(p)$ 之和。
+不难发现此时对 $S_j(x)$ 的贡献就是满足 $p_j<p\leq x$ 的 $f(p)$ 之和，即为 $\displaystyle G(x)-\sum_{i=1}^{j}f(p_i)$。
+
+### 合数部分
+
+对于合数 $m$，设 $\text{low}(m)=p_k$，则 $m$ 可以表达为 $p_k^e\times r$ 的形式，且有 $r=1$ 或 $\text{low}(r)>p_k$，且 $r\leq \left\lfloor\dfrac x{p_k^e}\right\rfloor$，且因为 $m$ 是合数，所以 $p_k^2\leq x$。考虑对 $r$ 分讨：
+
+1. $r=1$，贡献即为 $f(p_k^e)$；
+2. $r>1$，因为 $\gcd(p_k,r)=1$， 所以贡献为 $f(m)=f(p_k^e)\times f(r)$。
+
+考虑枚举 $k$ 和 $e$，所以有
+
+$$
+\begin{aligned}
+S_j(x)&=G(x)-\sum_{i=1}^{j}f(p_i)+\sum_{\substack{p_k^2\leq x\\ k>j}}\left(\sum_{\substack{e\geq 1\\p_k^e\leq x}}\sum_{\substack{2\leq r\leq \lfloor\frac x{p_k^e}\rfloor\\\text{low}(r)>p_k}}f(p_k^e)f(r)+\sum_{\substack{e\geq 2\\p_k^e\leq x}}f(p_k^e)\right)\\
+&=G(x)-\sum_{i=1}^{j}f(p_i)+\sum_{\substack{p_k^2\leq x\\ k>j}}\left(\sum_{\substack{e\geq 1\\p_k^e\leq x}}f(p_k^e)\sum_{\substack{2\leq r\leq \lfloor\frac x{p_k^e}\rfloor\\\text{low}(r)>p_k}}f(r)+\sum_{\substack{e\geq 2\\p_k^e\leq x}}f(p_k^e)\right)\\
+&=G(x)-\sum_{i=1}^{j}f(p_i)+\sum_{\substack{p_k^2\leq x\\ k>j}}\left(\sum_{\substack{e\geq 1\\p_k^e\leq x}}f(p_k^e)S_k\left(\left\lfloor\dfrac x{p_k^e}\right\rfloor\right)+\sum_{\substack{e\geq 2\\p_k^e\leq x}}f(p_k^e)\right)\\
+\end{aligned}
+$$
+
+考察满足 $p_k^e<x$ 的最大的 $e$，则有 $x\leq p_k^{e+1}$。此时有 $\left\lfloor\dfrac{x}{p_k^e}\right\rfloor\leq p_k$，由推论 $2$ 可知 $S_k\left(\left\lfloor\dfrac x{p_k^e}\right\rfloor\right)=0$，所以当 $p_k^e<x\leq p_k^{e+1}$ 时无贡献，所以把左边的求和式条件缩紧为 $p_k^{e+1}\leq x$，则有
+
+$$
+\begin{aligned}
+S_j(x)&=G(x)-\sum_{i=1}^{j}f(p_i)+\sum_{\substack{p_k^2\leq x\\ k>j}}\left(\sum_{\substack{e\geq 1\\p_k^{e+1}\leq x}}f(p_k^e)S_k\left(\left\lfloor\dfrac x{p_k^e}\right\rfloor\right)+\sum_{\substack{e\geq 2\\p_k^e\leq x}}f(p_k^e)\right)\\
+S_j(x)&=G(x)-\sum_{i=1}^{j}f(p_i)+\sum_{\substack{p_k^2\leq x\\ k>j}}\left(\sum_{\substack{e\geq 1\\p_k^{e+1}\leq x}}f(p_k^e)S_k\left(\left\lfloor\dfrac x{p_k^e}\right\rfloor\right)+\sum_{\substack{e\geq 1\\p_k^{e+1}\leq x}}f(p_k^{e+1})\right)\\
+S_j(x)&=G(x)-\sum_{i=1}^{j}f(p_i)+\sum_{\substack{p_k^2\leq x\\ k>j}}\sum_{\substack{e\geq 1\\p_k^{e+1}\leq x}}\left(f(p_k^e)S_k\left(\left\lfloor\dfrac x{p_k^e}\right\rfloor\right)+f(p_k^{e+1})\right)\\
+
+\end{aligned}
+$$
+
+递归实现即可。边界上，当 $x\leq p_j$ 时，$S_j(x)=0$。$k$ 只需要枚举至 $\pi(\sqrt x)\leq \pi(\sqrt n)$，故 $\displaystyle\sum_{i=1}^{j}f(p_i)$ 复用 $\text{part1}$ 中线性筛的结果即可。
+
+最终答案即为 $f(1)+S_0(n)$。
+
+<details>
+    <summary>复杂度</summary>
+
+在函数 $S_j(x)$ 中，$x\in V$ 只有 $\mathcal O(\sqrt n)$ 个取值。
+
+对于每个取值 $x$，只有当 $p_k^2\leq x$ 时会产生函数调用，即枚举的质数 $p_k\leq \sqrt x$，因此对于每个状态 $x$ 的转移次数约为 $\pi(\sqrt x)$ 次。
+
+总复杂度即为 
+
+$$
+\begin{aligned}
+T(n)&=\sum_{v\in V}\mathcal O\left(\pi\left(\sqrt{v}\right)\right)\\
+&=\mathcal O\left(\sum_{i=1}^{\sqrt n}\pi(\sqrt i)+\sum_{i=1}^{\sqrt n}\pi(\sqrt {\lfloor n/i\rfloor})\right)\\
+&=\mathcal O\left(\sum_{i=1}^{\sqrt n}\pi(\sqrt i)\right)+\mathcal O\left(\sum_{i=1}^{\sqrt n}\pi(\sqrt {\lfloor n/i\rfloor})\right)\\
+&=\mathcal O\left(\sum_{i=1}^{\sqrt n}\dfrac{\sqrt i}{\log i}\right)+\mathcal O\left(\sum_{i=1}^{\sqrt n}\dfrac{\sqrt{\lfloor n/i\rfloor}}{\log{\lfloor n/i\rfloor}}\right)\\
+\end{aligned}
+$$
+
+因为左右两项同阶，故可合并，所以
+
+$$
+\begin{aligned}
+T(n)&=\mathcal O\left(\int_{1}^{\sqrt n}\dfrac{\sqrt{n/x}}{\log{(n/x)}}\text dx \right)\\
+&=\mathcal O\left(\dfrac{n^{0.75}}{\log n}\right)
+\end{aligned}
+$$
+
+</details>
+
+故总复杂度为 $\mathcal O\left(\dfrac{n^{0.75}}{\log n}\right)$。
