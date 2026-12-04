@@ -1,6 +1,7 @@
 #include<bits/stdc++.h>
 using namespace std;
-#define int long long
+using ll=long long;
+// #define int long long
 template<uint32_t mod>
 struct mod_int
 {
@@ -48,31 +49,31 @@ namespace Min_25
     template<typename T>
     struct myarray
     {
-        int siz;
+        ll siz;
         int sqrt_n;
         vector<T>v1;
         vector<T>v2;
         myarray():siz(0),sqrt_n(0){}
-        myarray(int n)
+        myarray(ll n)
         {
             siz=n;
             sqrt_n=sqrt(n)+1;
             v1.assign(sqrt_n+1,{});
             v2.assign(sqrt_n+1,{});
         }
-        void assign(int n,const T& x)
+        void assign(ll n,const T& x)
         {
             siz=n;
             sqrt_n=sqrt(n)+1;
             v1.assign(sqrt_n+1,x);
             v2.assign(sqrt_n+1,x);
         }
-        T& operator[](int i)
+        T& operator[](ll i)
         {
             if(i<=sqrt_n)return v1[i];
             else return v2[siz/i];
         }
-        const T& operator[](int i)const
+        const T& operator[](ll i)const
         {
             if(i<=sqrt_n)return v1[i];
             else return v2[siz/i];
@@ -98,33 +99,58 @@ namespace Min_25
         prime.insert(prime.begin(),0);
     }
     inline mint f_pe(mint x){return x*(x-1);}
-    inline mint prefix(mint x)
+    inline mint prefix1(mint x)
     {
-        return x*(x+1)*(x*2+1)*inv6-x*(x+1)*inv2;
+        return x*(x+1)*inv2-1;
+    }
+    inline mint prefix2(mint x)
+    {
+        return x*(x+1)*(x*2+1)*inv6-1;
     }
     myarray<mint>G;
     vector<mint>pre_f;
-    vector<int>V;
-    vector<myarray<mint>>vis;
-    mint S(int j,int x)
+    vector<ll>V;
+    mint S(int j,ll x)
     {
         if(x<=prime[j])return 0;
-        if(vis[j][x]!=-1)return vis[j][x];
         mint res=G[x]-pre_f[j];
         for(int i=j+1;i<=(int)prime.size()-1;++i)
         {
-            int pi=prime[i];
+            ll pi=prime[i];
             if(pi*pi>x)break;
-            for(int pw=pi;pw*pi<=x;pw*=pi)
+            for(ll pw=pi;pw*pi<=x;pw*=pi)
             {
                 res+=f_pe(pw)*S(i,x/pw)+f_pe(pw*pi);
             }
         }
-        return vis[j][x]=res;
+        return res;
     }
-    mint solve(int n)
+    void calc(ll n,int op,mint sgn)
     {
-        for(int l=1,r;l<=n;l=r+1)
+        myarray<mint>nG(n);
+        auto& prefix=(op==1)?prefix1:prefix2;
+        int pi=prime.size()-1;
+        auto f=[&](mint pe)->mint
+        {
+            return (op==1)?pe:pe*pe;
+        };
+        vector<mint>pre(pi+1);
+        for(int i=1;i<=pi;++i)pre[i]=pre[i-1]+f(prime[i]);
+        for(ll v:V)nG[v]=prefix(v);
+        for(int j=1;j<=pi;++j)
+        {
+            ll p_j=prime[j];
+            for(ll v:V)
+            {
+                if(p_j*p_j>v)break;
+                nG[v]-=f(p_j)*(nG[v/p_j]-pre[j-1]);
+            }
+        }
+        for(ll v:V)G[v]+=sgn*nG[v];
+    }
+    mint solve(ll n)
+    {
+        for(ll l=1,r;l<=n;l=r+1)
         {
             r=n/(n/l);
             V.emplace_back(n/l);
@@ -135,25 +161,17 @@ namespace Min_25
         pre_f.assign(pi+1,0);
         for(int i=1;i<=pi;++i)pre_f[i]=pre_f[i-1]+f_pe(prime[i]);
         G.assign(n,0);
-        for(int v:V)G[v]=prefix(v);
-        for(int j=1;j<=pi;++j)
-        {
-            int p_j=prime[j];
-            for(int v:V)
-            {
-                if(p_j*p_j>v)break;
-                G[v]-=f_pe(p_j)*(G[v/p_j]-pre_f[j-1]);
-            }
-        }
-        vis.assign(pi+1,myarray<mint>(n));
-        return f_pe(1)+S(0,n);
+        calc(n,1,-1),calc(n,2,1);
+        mint res=mint(1)+S(0,n);
+        prime.clear();
+        return res;
     }
 };
 signed main()
 {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int n;
+    ll n;
     cin>>n;
     cout<<Min_25::solve(n)<<'\n';
 }
